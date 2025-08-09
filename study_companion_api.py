@@ -39,6 +39,8 @@ def ollama_chat(messages):
 def classify_subject(question):
     prompt = CLASSIFIER_PROMPT.format(question=question)
     resp = ollama_chat([{"role": "user", "content": prompt}])
+    # 移除<think>到</think>之间的内容
+    resp = re.sub(r"<think>.*?</think>", "", resp, flags=re.DOTALL | re.IGNORECASE)
     m = re.search(r"(数学|化学|物理|英语|生物|编程|其他)", resp.lower())
     return m.group(1) if m else "其他"
 
@@ -62,6 +64,9 @@ def main():
             break
         subject = classify_subject(q)
         print(f"[检测学科]: {subject}")
+        if subject == "其他":
+            print("抱歉，目前仅支持以下学科：数学、化学、物理、英语、生物、编程。")
+            continue
         ans = answer_question(q, subject)
         print("\n=== 回答 ===\n")
         print(ans)
